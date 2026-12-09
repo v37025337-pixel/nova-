@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from nova_core.cognition.kernel import Kernel
+from nova_core.contracts import ContractError
 from unittest.mock import patch
 
 from nova_tools import browser_runtime
@@ -48,7 +49,7 @@ class BrowserRuntimeTests(unittest.TestCase):
     def test_browser_snapshot_must_match_reserved_source(self):
         with tempfile.TemporaryDirectory() as directory, Kernel(Path(directory) / "state.sqlite", create=True) as kernel:
             kernel.sense(["https://one.example/page", "https://two.example/page"])
-            with self.assertRaisesRegex(Exception, "reserved source"):
+            with self.assertRaisesRegex(ContractError, "reserved source"):
                 kernel.observe_browser({"url": "https://not-reserved.example/page"})
 
     def test_observation_hash_matches_exact_dom(self):
