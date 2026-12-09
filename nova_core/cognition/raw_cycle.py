@@ -85,8 +85,8 @@ def observe(state, request, receipt, inherited):
             type(receipt["bytes"]) is not int or not 1 <= receipt["bytes"] <= rawcodec.MAX_BYTES or
             type(receipt["hex"]) is not str or len(receipt["hex"]) != 2 * receipt["bytes"] or
             type(receipt["received_at"]) is not str or len(receipt["received_at"]) > 64 or
-            receipt["transport"] not in ("stdlib_https", "test_fixture") or
-            receipt["dns_policy"] not in ("configured_proxy", "local_public_resolution", "test_fixture")):
+            receipt["transport"] not in ("stdlib_https", "test_fixture", "browser_chromium") or
+            receipt["dns_policy"] not in ("configured_proxy", "local_public_resolution", "test_fixture", "browser_sandbox_public_resolution")):
         raise ContractError("opaque receipt types or bounds")
     public_url(receipt["url"], resolve=False)
     public_url(receipt["final_url"], resolve=False)
