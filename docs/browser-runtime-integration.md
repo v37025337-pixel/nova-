@@ -44,8 +44,11 @@ nova-browser inspect https://example.com --output browser-observation.json
   (up to 200,000 characters); it is not yet a persistent interactive CDP
   session and cannot click, type, or keep tabs alive between requests.
 - The runtime's current URL filter blocks literal private IPs and common local
-  hostnames. Before exposing this service to untrusted callers, add DNS
-  resolution/rebinding defenses and an explicit destination allowlist.
+  hostnames, but it does not pin DNS answers or prevent DNS rebinding/redirects to
+  private destinations. The journal records browser DNS provenance as unverified.
+  Do not expose this service as a public arbitrary-URL fetcher until egress
+  restrictions, DNS rebinding defenses, redirect validation, and an explicit
+  destination allowlist are implemented.
 - The client never accepts arbitrary headers, scripts, cookies, or browser
   launch arguments from the kernel.
 
