@@ -67,7 +67,8 @@ The browser bridge can now commit a Chromium DOM capture directly into the
 unified kernel's raw-observation cycle instead of writing a detached JSON file.
 First register at least two distinct HTTPS sources in the same state journal:
 ```bash
-python -m nova --state state/nova.sqlite sense https://example.org/page https://www.iana.org/domains/reserved
+printf '%s\\n' '["https://example.org/page", "https://www.iana.org/domains/reserved"]' > state/feeds.json
+python -m nova_core.cognition --state state/nova.sqlite sense state/feeds.json
 ```
 Then inspect the exact URL currently selected by the kernel:
 ```bash
