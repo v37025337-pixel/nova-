@@ -77,7 +77,7 @@ def inspect(url: str, snapshot_id: str | None = None) -> tuple[dict, dict]:
         raise RuntimeError("browser runtime returned no DOM")
     dom = result["dom"]
     observation = {
-        "source": result.get("url", url),
+        "source": url,
         "media_type": "text/html",
         "text": dom,
         "sha256": hashlib.sha256(dom.encode("utf-8")).hexdigest(),
@@ -85,7 +85,7 @@ def inspect(url: str, snapshot_id: str | None = None) -> tuple[dict, dict]:
     }
     summary = {
         "ok": True,
-        "url": observation["source"],
+        "url": url,
         "title": result.get("title"),
         "browserVersion": result.get("browserVersion"),
         "domBytes": len(dom.encode("utf-8")),
