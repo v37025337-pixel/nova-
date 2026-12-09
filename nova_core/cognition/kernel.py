@@ -229,7 +229,16 @@ class Kernel:
         if type(event) is not dict or set(event) != {"kind", "body"}:
             raise IntegrityError("unified event envelope differs")
         kind, body = event["kind"], event["body"]
-        if kind == "raw.feeds":
+        if kind == "browser.observe":
+            if set(body) != {"decision", "request", "result"}:
+                raise ContractError("browser observation event fields differ")
+            decision = think(state)
+            if (not same(body["decision"], decision) or decision["choice"] is None
+                    or decision["choice"]["kind"] != "raw.fetch"
+                    or not same(body["request"], decision["choice"])):
+                raise IntegrityError("browser observation does not match the reserved kernel request")
+            raw_cycle.apply(state["raw"], body["request"], body["result"], capabilities.captures(state))
+        elif kind == "raw.feeds":
             if set(body) != {"urls"}:
                 raise ContractError("raw feed fields differ")
             raw_cycle.connect(state["raw"], body["urls"])
@@ -506,6 +515,19 @@ class Kernel:
             if "action" not in item:
                 break
         return results
+
+    def observe_browser(self, receipt):
+        """Commit a remote Chromium DOM snapshot as the kernel's reserved raw observation."""
+        state, _, _ = self._load()
+        decision = think(state)
+        request = decision["choice"]
+        if request is None or request["kind"] != "raw.fetch":
+            raise ContractError("kernel is not awaiting a raw browser observation")
+        if type(receipt) is not dict or receipt.get("url") != request["url"]:
+            raise ContractError("browser snapshot URL differs from the kernel's reserved source")
+        result = {"status": "OBSERVED", "receipt": receipt}
+        self._append("browser.observe", {"decision": decision, "request": request, "result": result})
+        return {"status": "OBSERVED", "action": "raw.fetch", "result": result}
 
     def observe_states(self, identity, stream):
         return self._append("state.observe", {"id": identity, "stream": stream})
