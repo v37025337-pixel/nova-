@@ -127,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
                     "bytes": len(raw),
                     "received_at": observation["obtained_at"],
                     "transport": "browser_chromium",
-                    "dns_policy": "browser_sandbox_public_resolution",
+                    "dns_policy": "browser_sandbox_unverified_dns",
                 }
                 with Kernel(args.state) as kernel:
                     result = {**kernel.observe_browser(receipt), "kernel": kernel.status(), **summary}
