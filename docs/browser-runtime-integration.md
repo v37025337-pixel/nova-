@@ -36,13 +36,6 @@ export NOVA_BROWSER_SNAPSHOT_ID="snap_..."
 nova-browser inspect https://example.com --output browser-observation.json
 ```
 
-The output is the existing NOVA observation schema. Feed it to the kernel
-using the current observation workflow, for example:
-
-```bash
-python -m nova_core --state state/nova.sqlite observe browser-observation.json
-```
-
 ## Boundaries
 
 - Each page visit starts an ephemeral browser session and stops its Sandbox.
