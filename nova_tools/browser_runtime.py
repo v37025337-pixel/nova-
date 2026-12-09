@@ -17,6 +17,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
+from nova_core.cognition.rawcodec import MAX_BYTES
+
 
 def _base_url() -> str:
     raw = os.environ.get("NOVA_BROWSER_RUNTIME_URL", "").strip()
@@ -102,6 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     page.add_argument("url")
     page.add_argument("--snapshot-id")
     page.add_argument("--output", type=Path, default=Path("browser-observation.json"))
+    page.add_argument("--state", type=Path, help="NOVA unified SQLite journal; commit directly into raw cognition")
     args = parser.parse_args(argv)
     try:
         if args.command == "health":
@@ -110,8 +113,27 @@ def main(argv: list[str] | None = None) -> int:
             result = bootstrap()
         else:
             observation, summary = inspect(args.url, args.snapshot_id)
-            args.output.write_text(json.dumps(observation, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            result = {"status": "OBSERVATION_WRITTEN", "path": str(args.output), **summary}
+            raw = observation["text"].encode("utf-8")
+            if not raw or len(raw) > MAX_BYTES:
+                raise ValueError(f"DOM snapshot must be 1..{MAX_BYTES} bytes")
+            if args.state:
+                from nova_core.cognition.kernel import Kernel
+                receipt = {
+                    "url": observation["source"],
+                    "final_url": observation["source"],
+                    "status": 200,
+                    "hex": raw.hex(),
+                    "sha256": observation["sha256"],
+                    "bytes": len(raw),
+                    "received_at": observation["obtained_at"],
+                    "transport": "browser_chromium",
+                    "dns_policy": "browser_sandbox_public_resolution",
+                }
+                with Kernel(args.state) as kernel:
+                    result = {**kernel.observe_browser(receipt), "kernel": kernel.status(), **summary}
+            else:
+                args.output.write_text(json.dumps(observation, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                result = {"status": "OBSERVATION_WRITTEN", "path": str(args.output), **summary}
         print(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2))
         return 0
     except (OSError, ValueError, RuntimeError) as exc:
