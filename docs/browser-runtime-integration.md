@@ -59,3 +59,26 @@ python -m nova_core --state state/nova.sqlite observe browser-observation.json
 A successful local health check only tests transport. A successful bootstrap
 proves that the Vercel Sandbox can install, verify, and snapshot Chromium.
 A successful inspect proves a real remote browser navigation and DOM capture.
+
+
+## Direct ingestion into the active cognition journal
+
+The browser bridge can now commit a Chromium DOM capture directly into the
+unified kernel's raw-observation cycle instead of writing a detached JSON file.
+First register at least two distinct HTTPS sources in the same state journal:
+```bash
+python -m nova --state state/nova.sqlite sense https://example.org/page https://www.iana.org/domains/reserved
+```
+Then inspect the exact URL currently selected by the kernel:
+```bash
+nova-browser inspect https://example.org/page --state state/nova.sqlite
+```
+The command rejects a URL that is not the kernel's reserved next source, and
+the observation is committed as a hash-verified `browser.observe` journal event.
+Semantic replay and offline restore validate the recorded receipt without
+reopening the network. The DOM is limited to the raw observation byte budget
+(256 KiB). Use the file-output mode without `--state` only for detached exports.
+
+This remains a one-shot, ephemeral Chromium capture, not a persistent interactive
+CDP session. The hosted runtime must still be deployed and its secret and Sandbox
+credentials configured before live capture can work.
