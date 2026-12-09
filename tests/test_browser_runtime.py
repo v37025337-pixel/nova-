@@ -28,7 +28,7 @@ class BrowserRuntimeTests(unittest.TestCase):
             "bytes": len(dom),
             "received_at": "2026-12-09T17:00:00+00:00",
             "transport": "browser_chromium",
-            "dns_policy": "browser_sandbox_public_resolution",
+            "dns_policy": "browser_sandbox_unverified_dns",
         }
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "state.sqlite"
