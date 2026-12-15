@@ -16,6 +16,7 @@ nova-legacy = "nova_core.__main__:main"
 nova-read-code = "nova_tools.code_reader_bridge:main"
 nova-next = "nova_next.__main__:main"
 nova-browser = "nova_tools.browser_runtime:main"
+nova-astra = "nova_tools.astra_client:main"
 
 [tool.setuptools.packages.find]
 include = ["nova_core*", "nova_tools*", "nova_next*"]
