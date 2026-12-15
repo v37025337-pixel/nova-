@@ -6,6 +6,20 @@ from unittest.mock import patch
 from nova_tools import astra_client
 
 
+class FakeResponse:
+    def __init__(self, payload):
+        self.payload = io.BytesIO(json.dumps(payload).encode())
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return None
+
+    def read(self):
+        return self.payload.read()
+
+
 class AstraClientTests(unittest.TestCase):
     def test_requires_api_key(self):
         with patch.dict("os.environ", {}, clear=True):
@@ -21,10 +35,7 @@ class AstraClientTests(unittest.TestCase):
                 ]},
             ]
         }
-        response = io.BytesIO(json.dumps(payload).encode())
-        response.__enter__ = lambda: response
-        response.__exit__ = lambda *args: None
-        with patch.object(astra_client, "urlopen", return_value=response) as mocked:
+        with patch.object(astra_client, "urlopen", return_value=FakeResponse(payload)) as mocked:
             answer = astra_client.respond("test prompt", api_key="test-key")
         self.assertEqual(answer, "Astra answer")
         request = mocked.call_args.args[0]
